@@ -7,6 +7,7 @@ FILTRO = """
           and (%s is null or t.fascia_giornata = %s)
           and (%s is null or t.tipo_giorno = %s)
           """
+ORDINE_FASCE = ["morning", "afternoon", "evening", "night"]
 
 class DAO():
 
@@ -112,6 +113,35 @@ class DAO():
         results = []
         for row in cursor:
             results.append((row["p1"], row["p2"], int(row["n"])))
+        cursor.close()
+        conn.close()
+        return results
+
+    @staticmethod
+    def getFasce():
+        conn = DBConnect.get_connection()
+        cursor = conn.cursor(dictionary=True)
+        query = """
+                select distinct t.fascia_giornata as f
+                from transazioni t
+                """
+        cursor.execute(query)
+        results = [row["f"] for row in cursor]
+        cursor.close()
+        conn.close()
+        return sorted(results, key=lambda f: ORDINE_FASCE.index(f) if f in ORDINE_FASCE else 99)
+
+    @staticmethod
+    def getTipiGiorno():
+        conn = DBConnect.get_connection()
+        cursor = conn.cursor(dictionary=True)
+        query = """
+                select distinct t.tipo_giorno as g
+                from transazioni t
+                order by g
+                """
+        cursor.execute(query)
+        results = [row["g"] for row in cursor]
         cursor.close()
         conn.close()
         return results
